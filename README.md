@@ -22,7 +22,6 @@
 
 ## Структура репозитория 
 ```text
-```
 Movie_catalogue/
 │
 ├── main.py
