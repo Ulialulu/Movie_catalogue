@@ -21,21 +21,23 @@
 - Python 3.10+ 
 
 ## Структура репозитория 
-Movie_catalogue/ 
-├── README.md           # описание, как запустить 
-├── requirements.txt    # зависимости 
-├── main.py             # точка входа  
+Movie_catalogue/
+│
+├── main.py
+├── README.md
+├── requirements.txt
 ├── .gitignore
 ├── schema.sql
-└── modules/            # собственные модули команды 
-  ├── __init__.py
-  ├── models.py
-  ├── database.py
-  ├── file_manager.py
-  ├── service.py
-  └── menu_ui.py
+│
+├── modules/
+│   ├── __init__.py
+│   ├── models.py
+│   ├── database.py
+│   ├── file_manager.py
+│   ├── service.py
+│   └── menu_ui.py
 │
 ├── data/
-│ └── movies.json
+│   └── movies.json
 │
 └── reports/
