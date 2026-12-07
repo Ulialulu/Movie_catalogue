@@ -1,0 +1,12 @@
+#виртуальное окружение
+./venv
+venv/
+env/
+.env/
+myenv
+.venv/
+__pycache__/
+*.pyc
+.env
+.vscode/
+.idea/
