@@ -21,6 +21,8 @@
 - Python 3.10+ 
 
 ## Структура репозитория 
+```text
+```
 Movie_catalogue/
 │
 ├── main.py
@@ -41,3 +43,4 @@ Movie_catalogue/
 │   └── movies.json
 │
 └── reports/
+```
