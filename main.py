@@ -1,47 +1,107 @@
 
+import datetime
 from modules import database, menu_ui
 from modules.models import Movie
 from modules.service import MovieService
 
 service = MovieService(database)
 
+def get_required_input(prompt, error_message):
+    """Повторно запрашивает обязательное текстовое поле."""
+
+    while True:
+        value = input(prompt).strip()
+
+        if value:
+            return value
+
+        print(error_message)
 
 def add_movie():
-    """Добавляет новый фильм."""
+    """Добавляет новый фильм с повторной проверкой ввода."""
 
     print("\nДОБАВЛЕНИЕ ФИЛЬМА")
 
-    title = input("Название: ").strip()
-    year = input("Год выпуска: ").strip()
-    genre = input("Жанр: ").strip()
-    director = input("Режиссёр: ").strip()
+    title = get_required_input(
+        "Название: ",
+        "Название не может быть пустым."
+    )
 
-    status = input("Статус (watched / planned): ").strip().lower()
+    genre = get_required_input(
+        "Жанр: ",
+        "Жанр не может быть пустым."
+    )
 
-    if status not in ("watched", "planned"):
-        raise ValueError("Некорректный статус.")
+    director = get_required_input(
+        "Режиссёр: ",
+        "Режиссёр не может быть пустым."
+    )
+    
+    current_year = datetime.datetime.now().year
 
-    rating_input = input(
-        "Оценка от 1 до 10 (Enter — без оценки): "
-    ).strip()
+    while True:
+        year = input("Год выпуска: ").strip()
 
-    rating = int(rating_input) if rating_input else None
+        try:
+            year_int = int(year)
+
+            if year_int < 1888 or year_int > current_year + 5:
+                print(
+                    f"Ошибка! Год должен быть от 1888 "
+                    f"до {current_year + 5}."
+                )
+                continue
+
+            break
+
+        except ValueError:
+            print("Ошибка! Введите год целым числом.")
+
+    while True:
+        status = input(
+            "Статус (watched / planned): "
+        ).strip().lower()
+
+        if status in ("watched", "planned"):
+            break
+
+        print("Ошибка! Введите watched или planned.")
+
+    while True:
+        rating_input = input(
+            "Оценка от 1 до 10 (Enter — без оценки): "
+        ).strip()
+
+        try:
+            rating = int(rating_input) if rating_input else None
+
+            if rating is not None and not 1 <= rating <= 10:
+                print("Ошибка! Оценка должна быть от 1 до 10.")
+                continue
+
+            break
+
+        except ValueError:
+            print("Ошибка! Введите целое число от 1 до 10.")
 
     note = input("Заметка (можно оставить пустой): ").strip()
 
-    movie = Movie(
-        title=title,
-        year=year,
-        genre=genre,
-        director=director,
-        status=status,
-        rating=rating,
-        note=note
-    )
+    try:
+        movie = Movie(
+            title=title,
+            year=year_int,
+            genre=genre,
+            director=director,
+            status=status,
+            rating=rating,
+            note=note
+        )
 
-    database.add_movie(movie)
+        database.add_movie(movie)
+        print("\nФильм успешно добавлен!")
 
-    print("\nФильм успешно добавлен!")
+    except (ValueError, TypeError) as error:
+        print(f"\nОшибка при создании фильма: {error}")
 
 
 def show_all_movies():
