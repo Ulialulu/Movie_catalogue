@@ -1,8 +1,8 @@
-
 import datetime
 from modules import database, menu_ui
 from modules.models import Movie
 from modules.service import MovieService
+from modules.file_manager import export_to_json, import_from_json, generate_test_data
 
 service = MovieService(database)
 
@@ -292,11 +292,28 @@ def main():
                 menu_ui.pause()
 
             elif choice == "6":
-                print("\nЭкспорт данных пока подключается.")
+                try:
+                    movies = database.get_all_movies()
+                    if not movies:
+                        print("\nКоллекция пуста. Нечего экспортировать.")
+                    else:
+                        export_to_json(movies)
+                        print(f"\nЭкспортировано {len(movies)} фильмов в data/movies_backup.json")
+                except Exception as error:
+                    print(f"\nОшибка при экспорте: {error}")
                 menu_ui.pause()
 
             elif choice == "7":
-                print("\nИмпорт данных пока подключается.")
+                try:
+                    movies = import_from_json()
+                    if not movies:
+                        print("\nФайл не найден или пуст. Сначала экспортируйте данные.")
+                    else:
+                        for movie in movies:
+                            database.add_movie(movie)
+                        print(f"\nИмпортировано {len(movies)} фильмов из JSON.")
+                except Exception as error:
+                    print(f"\nОшибка при импорте: {error}")
                 menu_ui.pause()
 
             elif choice == "0":
@@ -312,5 +329,5 @@ def main():
             menu_ui.pause()
 
 
-if __name__ == "__main__": 
-    main() 
+if __name__ == "__main__":
+    main()
