@@ -42,14 +42,14 @@ def validate_status(status: str) -> str:
     return s
 
 
-def validate_rating(rating) -> Optional[float]:
+def validate_rating(rating) -> Optional[int]:
     """None/'' -> None. Иначе float 1..10."""
     if rating is None or rating == "":
         return None
     try:
         r = int(rating)
     except (TypeError, ValueError):
-        raise ValidationError(f"Оценка должна быть числом, получено: {rating!r}")
+        raise ValidationError(f"Оценка должна быть целым числом, получено: {rating!r}")
     if not (RATING_MIN <= r <= RATING_MAX):
         raise ValidationError(
             f"Оценка должна быть в диапазоне {RATING_MIN}..{RATING_MAX}, получено: {r}"
