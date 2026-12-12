@@ -36,7 +36,7 @@ def add_movie():
         "Режиссёр: ",
         "Режиссёр не может быть пустым."
     )
-    
+
     current_year = datetime.datetime.now().year
 
     while True:
@@ -169,7 +169,8 @@ def search_movie():
 
             menu_ui.show_movie_details(movie)
 
-            action = menu_ui.show_movie_actions()
+            menu_ui.show_movie_actions()
+            action = menu_ui.get_movie_action_choice()
 
             if action == "1":
                 update_movie(movie)
