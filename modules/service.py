@@ -10,6 +10,7 @@
 Ожидаемый интерфейс репозитория:
     repo.get_all_movies() -> list[Movie]
 """
+import datetime
 
 from __future__ import annotations
 
@@ -19,7 +20,8 @@ from modules.models import Movie
 
 ALLOWED_STATUSES = ("watched", "planned")
 RATING_MIN, RATING_MAX = 1, 10
-YEAR_MIN, YEAR_MAX = 1888, 2100
+current_year = datetime.datetime.now().year
+YEAR_MIN, YEAR_MAX = 1888,current_year + 5
 
 
 # ---------------------------------------------------------------------------
@@ -45,7 +47,7 @@ def validate_rating(rating) -> Optional[float]:
     if rating is None or rating == "":
         return None
     try:
-        r = float(rating)
+        r = int(rating)
     except (TypeError, ValueError):
         raise ValidationError(f"Оценка должна быть числом, получено: {rating!r}")
     if not (RATING_MIN <= r <= RATING_MAX):
@@ -131,7 +133,7 @@ class MovieService:
         for m in self._all():
             if m.rating is None:
                 continue
-            r = float(m.rating)
+            r = int(m.rating)
             if lo is not None and r < lo:
                 continue
             if hi is not None and r > hi:
@@ -155,7 +157,7 @@ class MovieService:
 
         rated = [m for m in movies if m.rating is not None]
         avg = (
-            round(sum(float(m.rating) for m in rated) / len(rated), 2)
+            round(sum(int(m.rating) for m in rated) / len(rated), 2)
             if rated else None
         )
 
@@ -211,7 +213,7 @@ if __name__ == "__main__":
         genre: str
         director: str
         status: str
-        rating: Optional[float]
+        rating: Optional[int]
         note: str
 
     class _FakeRepo:
