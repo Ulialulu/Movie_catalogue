@@ -118,7 +118,7 @@ def pause():
 
     input("\nНажмите Enter, чтобы продолжить...")
 
-def show_movies():
+def show_movies(movies):
     """Выводит список фильмов."""
 
     if not movies:
