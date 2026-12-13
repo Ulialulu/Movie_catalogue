@@ -272,3 +272,35 @@ def delete_movie(movie_id):
 
     finally:
         connection.close()
+
+
+# 8. ПРОВЕРКА НАЛИЧИЯ ФИЛЬМА
+
+def movie_exists(title, year):
+    """Проверяет, существует ли фильм с таким названием и годом."""
+
+    connection = get_connection()
+
+    try:
+        with connection:
+            with connection.cursor() as cursor:
+                cursor.execute(
+                    """
+                    SELECT EXISTS (
+                        SELECT 1
+                        FROM public.movies
+                        WHERE title = %s AND year = %s
+                    );
+                    """,
+                    (title, year)
+                )
+
+                return cursor.fetchone()[0]
+
+    except psycopg2.Error as error:
+        raise RuntimeError(
+            "Ошибка при проверке наличия фильма."
+        ) from error
+
+    finally:
+        connection.close()

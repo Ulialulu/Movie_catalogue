@@ -12,7 +12,7 @@ logging.basicConfig(
 )
 
 # Пути к файлам
-DEFAULT_JSON_PATH = os.path.join("data", "movies_backup.json")
+DEFAULT_JSON_PATH = os.path.join("data", "movie.json")
 TEST_DATA_PATH = os.path.join("data", "test_movies.json")
 
 
