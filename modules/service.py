@@ -10,9 +10,9 @@
 Ожидаемый интерфейс репозитория:
     repo.get_all_movies() -> list[Movie]
 """
-import datetime
+from __future__ import annotations  
 
-from __future__ import annotations
+import datetime                   
 
 from typing import Optional
 
