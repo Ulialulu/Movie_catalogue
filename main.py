@@ -443,14 +443,21 @@ def main():
             elif choice == "7":
                 try:
                     movies = file_manager.import_from_json()
+
                     if not movies:
                         print("\nФайл не найден или пуст. Сначала экспортируйте данные.")
                     else:
                         for movie in movies:
+                            if database.movie_exists(movie.title, movie.year):
+                                   continue
+
                             database.add_movie(movie)
-                        print(f"\nИмпортировано {len(movies)} фильмов из JSON.")
+                        print("\nИмпорт завершён!")
+
                 except Exception as error:
                     print(f"\nОшибка при импорте: {error}")
+                menu_ui.pause()
+
 
             elif choice == "0":
                 print("\nСпасибо за использование каталога!")
