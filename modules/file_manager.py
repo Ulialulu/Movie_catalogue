@@ -11,8 +11,7 @@ logging.basicConfig(
     format="%(asctime)s - %(levelname)s - %(message)s"
 )
 
-# Пути к файлам
-DEFAULT_JSON_PATH = os.path.join("data", "movies_backup.json")
+# Пути к файлам   DEFAULT_JSON_PATH = os.path.join("data", "movie.json")
 TEST_DATA_PATH = os.path.join("data", "test_movies.json")
 
 
