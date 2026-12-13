@@ -1,10 +1,96 @@
 
 import datetime
-from modules import database, menu_ui
+from modules import database, menu_ui, file_manager
 from modules.models import Movie
 from modules.service import MovieService
 
 service = MovieService(database)
+
+
+def show_collections():
+    """Показывает подборки фильмов."""
+
+    while True:
+        print("\n" + "=" * 40)
+        print("       ПОДБОРКИ ФИЛЬМОВ")
+        print("=" * 40)
+
+        print("1. По жанру")
+        print("2. По оценке")
+        print("3. По статусу")
+        print("0. Назад")
+
+        choice = input("Выберите подборку: ").strip()
+
+        try:
+            if choice == "1":
+                genre = input("Введите жанр: ").strip()
+
+                movies = service.by_genre(genre)
+
+            elif choice == "2":
+                min_rating = input(
+                    "Минимальная оценка (Enter — без ограничения): "
+                ).strip()
+
+                max_rating = input(
+                    "Максимальная оценка (Enter — без ограничения): "
+                ).strip()
+
+                if not min_rating and not max_rating:
+                    print("Укажите хотя бы одну границу оценки.")
+                    continue
+
+                movies = service.by_rating(
+                    min_rating or None,
+                    max_rating or None
+                )
+
+            elif choice == "3":
+                print("\n1. Просмотренные")
+                print("2. Запланированные")
+
+                status_choice = input("Выберите статус: ").strip()
+
+                if status_choice == "1":
+                    status = "watched"
+                elif status_choice == "2":
+                    status = "planned"
+                else:
+                    print("Неверный выбор.")
+                    continue
+
+                movies = service.by_status(status)
+
+            elif choice == "0":
+                break
+
+            else:
+                print("Неверный пункт меню.")
+                continue
+
+            print("\nРЕЗУЛЬТАТЫ ПОДБОРКИ")
+            print("-" * 40)
+
+            if not movies:
+                print("Фильмы не найдены.")
+            else:
+                for movie in movies:
+                    print(
+                        f"\n{movie.title} ({movie.year})"
+                        f"\nЖанр: {movie.genre}"
+                        f"\nРежиссёр: {movie.director}"
+                        f"\nСтатус: {movie.status}"
+                        f"\nОценка: {movie.rating if movie.rating is not None else 'нет оценки'}"
+                    )
+
+                print(f"\nВсего найдено фильмов: {len(movies)}")
+
+            input("\nНажмите Enter, чтобы продолжить...")
+
+        except ValueError as error:
+            print(f"\nОшибка: {error}")
+            input("Нажмите Enter, чтобы продолжить...")
 
 def get_required_input(prompt, error_message):
     """Повторно запрашивает обязательное текстовое поле."""
@@ -284,20 +370,35 @@ def main():
                 search_movie()
 
             elif choice == "4":
-                print("\nПодборки фильмов пока подключаются.")
-                menu_ui.pause()
+                show_collections()
 
             elif choice == "5":
                 print(service.format_statistics())
                 menu_ui.pause()
 
             elif choice == "6":
-                print("\nЭкспорт данных пока подключается.")
+                try:
+                    movies = database.get_all_movies()
+                    if not movies:
+                        print("\nКоллекция пуста. Нечего экспортировать.")
+                    else:
+                        file_manager.export_to_json(movies)
+                        print(f"\nЭкспортировано {len(movies)} фильмов в data/movies_backup.json")
+                except Exception as error:
+                    print(f"\nОшибка при экспорте: {error}")
                 menu_ui.pause()
 
             elif choice == "7":
-                print("\nИмпорт данных пока подключается.")
-                menu_ui.pause()
+                try:
+                    movies = file_manager.import_from_json()
+                    if not movies:
+                        print("\nФайл не найден или пуст. Сначала экспортируйте данные.")
+                    else:
+                        for movie in movies:
+                            database.add_movie(movie)
+                        print(f"\nИмпортировано {len(movies)} фильмов из JSON.")
+                except Exception as error:
+                    print(f"\nОшибка при импорте: {error}")
 
             elif choice == "0":
                 print("\nСпасибо за использование каталога!")
