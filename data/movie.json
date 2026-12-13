@@ -1,0 +1,42 @@
+[
+    {
+        "id": 1,
+        "title": "r",
+        "year": 2004,
+        "genre": "R",
+        "director": "r",
+        "status": "watched",
+        "rating": null,
+        "note": ""
+    },
+    {
+        "id": 2,
+        "title": "Девственницы-самоубийцы",
+        "year": 2007,
+        "genre": "2008",
+        "director": "София Коппола",
+        "status": "watched",
+        "rating": 9,
+        "note": "Мне очень понравилось"
+    },
+    {
+        "id": 3,
+        "title": "r",
+        "year": 2004,
+        "genre": "R",
+        "director": "r",
+        "status": "watched",
+        "rating": null,
+        "note": ""
+    },
+    {
+        "id": 5,
+        "title": "Ага",
+        "year": 2007,
+        "genre": "Драма",
+        "director": "софия",
+        "status": "watched",
+        "rating": 4,
+        "note": "ну так себе"
+    }
+]
