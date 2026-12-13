@@ -7,6 +7,92 @@ from modules.service import MovieService
 service = MovieService(database)
 
 
+def manage_movies_from_list(movies):
+    """Позволяет выбирать фильмы из списка и выполнять действия с ними."""
+
+    while True:
+        if not movies:
+            print("\nСписок фильмов пуст.")
+            menu_ui.pause()
+            return
+
+        print("\nВЫБОР ФИЛЬМА")
+        menu_ui.show_movies(movies)
+
+        movie_id_input = input(
+            "\nВведите ID фильма для действий (0 — назад): "
+        ).strip()
+
+        if movie_id_input == "0":
+            return
+
+        try:
+            movie_id = int(movie_id_input)
+        except ValueError:
+            print("Введите корректный ID — целое число.")
+            menu_ui.pause()
+            continue
+
+        # Проверяем, что фильм действительно есть в показанном списке.
+        if not any(movie.id == movie_id for movie in movies):
+            print("Фильма с таким ID в этом списке нет.")
+            menu_ui.pause()
+            continue
+
+        movie = database.get_movie_by_id(movie_id)
+
+        if movie is None:
+            print("Фильм не найден в базе данных.")
+            menu_ui.pause()
+            continue
+
+        # После изменения остаёмся в меню действий с этим фильмом.
+        while True:
+            menu_ui.show_movie_details(movie)
+            menu_ui.show_movie_actions()
+
+            action = menu_ui.get_movie_action_choice()
+
+            if action == "1":
+                update_movie(movie)
+
+                # Получаем обновлённую версию фильма из базы.
+                updated_movie = database.get_movie_by_id(movie.id)
+
+                if updated_movie is not None:
+                    movie = updated_movie
+
+                    for index, item in enumerate(movies):
+                        if item.id == movie.id:
+                            movies[index] = movie
+                            break
+
+                menu_ui.pause()
+
+            elif action == "2":
+                if menu_ui.confirm_deletion():
+                    deleted = database.delete_movie(movie.id)
+
+                    if deleted:
+                        print("Фильм успешно удалён.")
+
+                        # Убираем удалённый фильм из текущего списка.
+                        movies[:] = [
+                            item for item in movies
+                            if item.id != movie.id
+                        ]
+                    else:
+                        print("Не удалось удалить фильм.")
+
+                    menu_ui.pause()
+
+                # После удаления или отмены возвращаемся к списку.
+                break
+
+            elif action == "0":
+                # Возвращаемся к выбору фильма из списка.
+                break
+
 def show_collections():
     """Показывает подборки фильмов."""
 
@@ -86,7 +172,7 @@ def show_collections():
 
                 print(f"\nВсего найдено фильмов: {len(movies)}")
 
-            input("\nНажмите Enter, чтобы продолжить...")
+            manage_movies_from_list(movies)
 
         except ValueError as error:
             print(f"\nОшибка: {error}")
@@ -191,12 +277,10 @@ def add_movie():
 
 
 def show_all_movies():
-    """Показывает все фильмы."""
+    """Показывает все фильмы и позволяет выполнять с ними действия."""
 
     movies = database.get_all_movies()
-
-    menu_ui.show_movies(movies)
-    menu_ui.pause()
+    manage_movies_from_list(movies)
 
 
 def search_movie():
@@ -238,39 +322,7 @@ def search_movie():
                 menu_ui.pause()
                 continue
 
-            movie_id = input(
-                "\nВведите ID фильма для просмотра "
-                "(Enter — назад): "
-            ).strip()
-
-            if not movie_id:
-                continue
-
-            movie = database.get_movie_by_id(int(movie_id))
-
-            if movie is None:
-                print("Фильм с таким ID не найден.")
-                menu_ui.pause()
-                continue
-
-            menu_ui.show_movie_details(movie)
-
-            menu_ui.show_movie_actions()
-            action = menu_ui.get_movie_action_choice()
-
-            if action == "1":
-                update_movie(movie)
-
-            elif action == "2":
-                if menu_ui.confirm_deletion():
-                    deleted = database.delete_movie(movie.id)
-
-                    if deleted:
-                        print("Фильм успешно удалён.")
-                    else:
-                        print("Не удалось удалить фильм.")
-
-            menu_ui.pause()
+            manage_movies_from_list(movies)
 
         except (ValueError, TypeError) as error:
             print(f"\nОшибка ввода: {error}")
